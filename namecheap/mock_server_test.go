@@ -425,7 +425,14 @@ func (m *namecheapMock) handler(w http.ResponseWriter, r *http.Request) {
 		resp = renderGetEmailForwardingXML(domain, st)
 	case "namecheap.domains.dns.setEmailForwarding":
 		st.forwards = parseSetEmailForwardingRequest(r)
-		resp = renderResultXML("DomainEmailForwardingResult", domain, `IsSuccess="true"`)
+		// The live API switches only a NONE zone to FWD; every other mode keeps
+		// its mode and records, and an empty set leaves the mode alone
+		// (go-namecheap-sdk TestAcc_EmailForwarding and
+		// TestAcc_EmailForwardingOnMailZone).
+		if len(st.forwards) > 0 && (st.emailType == "" || st.emailType == "NONE") {
+			st.emailType = "FWD"
+		}
+		resp = renderResultXML("DomainDNSSetEmailForwardingResult", domain, `IsSuccess="true"`)
 	default:
 		resp = apiErrorXML("1010101", "mock: unsupported command "+command)
 	}
@@ -801,9 +808,11 @@ func parseSetEmailForwardingRequest(r *http.Request) map[string]string {
 }
 
 // renderGetEmailForwardingXML renders a getEmailForwarding response from the
-// persisted forwarding table. Attribute casing matches the SDK's EmailForward
-// struct exactly (lowercase "mailbox", capitalized "ForwardTo") - a mismatch
-// would make the SDK's XML unmarshalling silently return an empty result.
+// persisted forwarding table, in the shape the live API returns
+// (go-namecheap-sdk fixture domains_dns_getEmailForwarding.xml): the
+// destination is the Forward element's text and each rule carries a
+// server-assigned mailboxid. A mismatch makes the SDK's XML decoding silently
+// return an empty result.
 func renderGetEmailForwardingXML(domain string, st *mockDomainState) string {
 	mailboxes := make([]string, 0, len(st.forwards))
 	for mailbox := range st.forwards {
@@ -814,8 +823,8 @@ func renderGetEmailForwardingXML(domain string, st *mockDomainState) string {
 	var lines []string
 	for _, mailbox := range mailboxes {
 		lines = append(lines, fmt.Sprintf(
-			`<Forward mailbox="%s" ForwardTo="%s" />`,
-			mockXMLAttrEscaper.Replace(mailbox), mockXMLAttrEscaper.Replace(st.forwards[mailbox]),
+			`<Forward mailboxid="%d" mailbox="%s">%s</Forward>`,
+			106500+len(lines), mockXMLAttrEscaper.Replace(mailbox), mockXMLAttrEscaper.Replace(st.forwards[mailbox]),
 		))
 	}
 
@@ -823,9 +832,9 @@ func renderGetEmailForwardingXML(domain string, st *mockDomainState) string {
 <ApiResponse Status="OK" xmlns="http://api.namecheap.com/xml.response">
   <Errors />
   <CommandResponse>
-    <DomainEmailForwardingResult Domain="%s">
+    <DomainDNSGetEmailForwardingResult Domain="%s">
       %s
-    </DomainEmailForwardingResult>
+    </DomainDNSGetEmailForwardingResult>
   </CommandResponse>
 </ApiResponse>`, domain, strings.Join(lines, "\n      "))
 }
