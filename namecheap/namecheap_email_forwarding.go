@@ -245,12 +245,9 @@ func resourceEmailForwardingRead(ctx context.Context, data *schema.ResourceData,
 		return diagFromClientError(err)
 	}
 
-	// Unlike namecheap_domain_contacts/namecheap_personal_nameserver (where a
-	// nil result reliably means the resource is gone), a nil
-	// DomainDNSGetEmailForwardingResult here is the observed shape for a
-	// domain with zero forwarding rules configured - a normal, non-deleted
-	// state for a full-table resource, not evidence the domain disappeared.
-	// Do not clear the ID on this path; only an actual API error does that.
+	// A domain with no rules answers with an empty result element: a normal
+	// state for a resource that owns the whole table, not a sign the domain is
+	// gone. Only an API error clears the ID.
 	var forwards []namecheap.EmailForward
 	if resp != nil && resp.DomainDNSGetEmailForwardingResult != nil && resp.DomainDNSGetEmailForwardingResult.Forwards != nil {
 		forwards = *resp.DomainDNSGetEmailForwardingResult.Forwards

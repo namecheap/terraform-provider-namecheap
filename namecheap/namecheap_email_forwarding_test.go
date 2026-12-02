@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"sort"
 	"testing"
 
 	"github.com/hashicorp/go-cty/cty"
@@ -22,28 +23,42 @@ func emailForwardingTestData(t *testing.T, domain string, forwards map[string]in
 	})
 }
 
+// getEmailForwardingXML renders a getEmailForwarding response in the shape the
+// live API returns (go-namecheap-sdk fixture domains_dns_getEmailForwarding.xml):
+// the destination is the Forward element's text, and each rule carries a
+// server-assigned mailboxid.
 func getEmailForwardingXML(domain string, forwards map[string]string) string {
+	mailboxes := make([]string, 0, len(forwards))
+	for mailbox := range forwards {
+		mailboxes = append(mailboxes, mailbox)
+	}
+	sort.Strings(mailboxes)
+
 	var lines string
-	for mailbox, forwardTo := range forwards {
-		lines += fmt.Sprintf(`<Forward mailbox="%s" ForwardTo="%s" />`, mailbox, forwardTo)
+	for i, mailbox := range mailboxes {
+		lines += fmt.Sprintf(`<Forward mailboxid="%d" mailbox="%s">%s</Forward>`, 106500+i, mailbox, forwards[mailbox])
 	}
 	return fmt.Sprintf(`<?xml version="1.0" encoding="utf-8"?>
 <ApiResponse Status="OK" xmlns="http://api.namecheap.com/xml.response">
   <Errors />
-  <CommandResponse>
-    <DomainEmailForwardingResult Domain="%s">
+  <CommandResponse Type="namecheap.domains.dns.getEmailForwarding">
+    <DomainDNSGetEmailForwardingResult Domain="%s">
       %s
-    </DomainEmailForwardingResult>
+    </DomainDNSGetEmailForwardingResult>
   </CommandResponse>
 </ApiResponse>`, domain, lines)
 }
 
+// setEmailForwardingSuccessXML renders a setEmailForwarding success in the
+// shape the live API returns (fixture domains_dns_setEmailForwarding.xml).
 func setEmailForwardingSuccessXML(domain string) string {
 	return fmt.Sprintf(`<?xml version="1.0" encoding="utf-8"?>
 <ApiResponse Status="OK" xmlns="http://api.namecheap.com/xml.response">
   <Errors />
-  <CommandResponse>
-    <DomainEmailForwardingResult Domain="%s" IsSuccess="true" />
+  <CommandResponse Type="namecheap.domains.dns.setEmailForwarding">
+    <DomainDNSSetEmailForwardingResult Domain="%s" IsSuccess="true">
+      <Warnings />
+    </DomainDNSSetEmailForwardingResult>
   </CommandResponse>
 </ApiResponse>`, domain)
 }
@@ -285,7 +300,8 @@ func TestResourceEmailForwardingUpdate(t *testing.T) {
 func TestResourceEmailForwardingRead(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = fmt.Fprint(w, getEmailForwardingXML("example.com", map[string]string{
-			"info": "me@example.com",
+			"info":  "me@example.com",
+			"Sales": "sales@example.com",
 		}))
 	}))
 	defer server.Close()
@@ -296,21 +312,20 @@ func TestResourceEmailForwardingRead(t *testing.T) {
 
 	diags := resourceEmailForwardingRead(context.Background(), d, client)
 	assert.False(t, diags.HasError(), "unexpected diags: %v", diags)
-	assert.Equal(t, map[string]interface{}{"info": "me@example.com"}, d.Get("forwards"))
+	assert.Equal(t, map[string]interface{}{
+		"info":  "me@example.com",
+		"sales": "sales@example.com",
+	}, d.Get("forwards"))
 }
 
-// TestResourceEmailForwardingRead_EmptyResultKeepsID covers a Status=OK
-// response carrying no DomainEmailForwardingResult element at all - the
-// observed real-API shape for a domain with zero forwarding rules. This must
-// NOT be treated as "the domain is gone" (only an actual API error does
-// that): the ID must be kept and forwards set to an empty map.
+// TestResourceEmailForwardingRead_EmptyResultKeepsID covers a domain with no
+// forwarding rules: the API answers with an empty result element. That is a
+// normal state for a resource that owns the whole table, not a sign the domain
+// is gone (only an API error means that), so the ID is kept and forwards is
+// set to an empty map.
 func TestResourceEmailForwardingRead_EmptyResultKeepsID(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, _ = fmt.Fprint(w, `<?xml version="1.0" encoding="utf-8"?>
-<ApiResponse Status="OK" xmlns="http://api.namecheap.com/xml.response">
-  <Errors />
-  <CommandResponse />
-</ApiResponse>`)
+		_, _ = fmt.Fprint(w, getEmailForwardingXML("example.com", nil))
 	}))
 	defer server.Close()
 
