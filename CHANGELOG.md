@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.10.2](https://github.com/namecheap/terraform-provider-namecheap/compare/v2.10.1...v2.10.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* read email forwarding rules back from the API ([#414](https://github.com/namecheap/terraform-provider-namecheap/issues/414)) ([d399ba2](https://github.com/namecheap/terraform-provider-namecheap/commit/d399ba207c918d6fe9b7b43c7e17113ab0b9abd3))
+
 ## [2.10.1](https://github.com/namecheap/terraform-provider-namecheap/compare/v2.10.0...v2.10.1) (2026-11-26)
 
 
