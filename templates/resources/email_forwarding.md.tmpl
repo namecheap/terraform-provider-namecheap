@@ -15,11 +15,13 @@ Manages a domain's email forwarding rules via the Namecheap [`domains.dns.getEma
 
 ~> **Full-ownership resource:** `setEmailForwarding` replaces the domain's **entire** forwarding table in one call, so this resource owns every rule for the domain. Forwarding rules created outside Terraform (e.g. through the dashboard) surface as drift on the next refresh and are **replaced** on the next apply. Destroying this resource clears the table entirely.
 
-~> **Requires Namecheap BasicDNS/FreeDNS and `email_type = "FWD"`:** email forwarding only takes effect when the domain uses Namecheap's default DNS and its [`namecheap_domain_records`](./domain_records.md) resource (or the dashboard) has `email_type` set to `"FWD"`. If either condition isn't met, `apply` still succeeds and stores the rules, but emits a warning — the rules will not route mail until the mismatch is fixed.
+~> **Namecheap API side effect:** when the domain's `email_type` is `NONE`, the Namecheap API switches it to `FWD` as soon as this resource writes its rules. The provider cannot prevent this. A [`namecheap_domain_records`](./domain_records.md) resource that sets `email_type = "NONE"` then plans to switch it back, which stops forwarding, so set `email_type = "FWD"` there.
+
+-> **Forwarding needs `email_type = "FWD"`:** on any other mail mode (`MX`, `MXE`, `GMAIL`, `OX`) the rules are saved, but no mail is forwarded until `email_type` on `namecheap_domain_records` is `FWD`. `apply` shows a warning in that case.
 
 ## Example Usage
 
-~> `namecheap_domain_records` only sends `email_type` to the API as a side effect of writing at least one `record` or `nameservers` entry — a `namecheap_domain_records` resource with `email_type` set but no `record`/`nameservers` sends nothing to the API on create, so the domain's real `email_type` would silently stay unchanged. Include at least one `record` block, as below, so `email_type = "FWD"` actually reaches the domain.
+`namecheap_domain_records` in `OVERWRITE` mode writes `email_type` together with its records, so the example declares one `record`.
 
 {{tffile "examples/resources/email_forwarding/example_1.tf"}}
 
