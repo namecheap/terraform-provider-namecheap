@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.10.3](https://github.com/namecheap/terraform-provider-namecheap/compare/v2.10.2...v2.10.3) (2026-12-04)
+
+
+### Bug Fixes
+
+* **docs:** explain how email forwarding depends on the mail mode ([#416](https://github.com/namecheap/terraform-provider-namecheap/issues/416)) ([f66a1cd](https://github.com/namecheap/terraform-provider-namecheap/commit/f66a1cdf6ef33b66b1db1fa81c925006a1459385))
+
 ## [2.10.2](https://github.com/namecheap/terraform-provider-namecheap/compare/v2.10.1...v2.10.2) (2026-12-02)
 
 
