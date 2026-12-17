@@ -55,7 +55,7 @@ versions, and the release-please setup are changed there, not here.
    this repository's own workflow; verify those without `--signer-repo`.
 
 > release-please authenticates with a GitHub App (`vars.APP_CLIENT_ID` /
-> `secrets.APP_PRIVATE_KEY`, the same App used by `ci.yml`), not the default
+> `secrets.APP_PRIVATE_KEY`; the EC2 runner jobs use a separate App), not the default
 > `GITHUB_TOKEN` — only App-authored events re-trigger `release.yml`. The App
 > must grant `contents: write` and `pull-requests: write`.
 
