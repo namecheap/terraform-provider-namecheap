@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.10.4](https://github.com/namecheap/terraform-provider-namecheap/compare/v2.10.3...v2.10.4) (2026-12-17)
+
+
+### Bug Fixes
+
+* **deps:** bump github.com/namecheap/go-namecheap-sdk/v2 from 2.11.2 to 2.11.3 ([#419](https://github.com/namecheap/terraform-provider-namecheap/issues/419)) ([cde4fd3](https://github.com/namecheap/terraform-provider-namecheap/commit/cde4fd36af2949f0bb9e73413ad31a4a34c8b757))
+
 ## [2.10.3](https://github.com/namecheap/terraform-provider-namecheap/compare/v2.10.2...v2.10.3) (2026-12-04)
 
 
