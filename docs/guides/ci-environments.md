@@ -51,12 +51,13 @@ GitHub Actions:
   run: terraform plan
 ```
 
-`HTTPS_PROXY` applies to everything Terraform does in that step, including other
-providers and remote state. To reach those directly, list their hosts in
-`NO_PROXY`.
+`HTTPS_PROXY` applies to all HTTPS traffic Terraform sends in that step,
+including other providers and remote state. To reach those directly, list their
+hosts in `NO_PROXY`. Do not list the Namecheap API host or `api.ipify.org`
+there: those requests would then leave from the runner's own IP.
 
-Use a proxy whose outbound IPv4 address doesn't change. Prontaro is one paid
-option and has a [guide for this provider](https://prontaro.com/docs/integrations/namecheap-api/).
+Use a proxy whose outbound IPv4 address does not change, and whitelist that
+address in Namecheap.
 
 ## Setting `client_ip` explicitly vs. auto-detection
 
