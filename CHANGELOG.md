@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.10.5](https://github.com/namecheap/terraform-provider-namecheap/compare/v2.10.4...v2.10.5) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** bump github.com/namecheap/go-namecheap-sdk/v2 from 2.11.3 to 2.11.4 ([#422](https://github.com/namecheap/terraform-provider-namecheap/issues/422)) ([9ab6ec4](https://github.com/namecheap/terraform-provider-namecheap/commit/9ab6ec46b83732d71445d018aa46bc99cdbbbd6f))
+* **deps:** bump github.com/namecheap/go-namecheap-sdk/v2 from 2.11.4 to 2.11.5 ([#427](https://github.com/namecheap/terraform-provider-namecheap/issues/427)) ([c1c0d1e](https://github.com/namecheap/terraform-provider-namecheap/commit/c1c0d1ef539dcd85f3b0f36a7f158e0b115b5405))
+* **docs:** show how to run the provider through a proxy in CI ([#425](https://github.com/namecheap/terraform-provider-namecheap/issues/425)) ([c9c32e8](https://github.com/namecheap/terraform-provider-namecheap/commit/c9c32e828926d13dc6bb10a4e2aaacad6edded05))
+
 ## [2.10.4](https://github.com/namecheap/terraform-provider-namecheap/compare/v2.10.3...v2.10.4) (2026-12-17)
 
 
