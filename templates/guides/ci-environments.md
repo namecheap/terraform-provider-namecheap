@@ -35,6 +35,29 @@ which is not necessarily the runner's own interface address:
 requests regardless of whether the credentials are correct. When a pipeline that
 worked yesterday starts failing on auth, an IP change is the most common cause.
 
+### Sending the provider's traffic through a proxy
+
+The provider honors the standard `HTTPS_PROXY` and `NO_PROXY` environment
+variables, both for Namecheap API calls and for `client_ip` auto-detection. On a
+hosted runner, set them only on the steps that run Terraform. For example, in
+GitHub Actions:
+
+```yaml
+- name: Terraform plan
+  env:
+    HTTPS_PROXY: ${{ secrets.STATIC_IP_PROXY_URL }}
+    NAMECHEAP_CLIENT_IP: "203.0.113.10" # the proxy's outbound IP, whitelisted in Namecheap
+    # plus your usual NAMECHEAP_* credentials
+  run: terraform plan
+```
+
+`HTTPS_PROXY` applies to everything Terraform does in that step, including other
+providers and remote state. To reach those directly, list their hosts in
+`NO_PROXY`.
+
+Use a proxy whose outbound IPv4 address doesn't change. Prontaro is one paid
+option and has a [guide for this provider](https://prontaro.com/docs/integrations/namecheap-api/).
+
 ## Setting `client_ip` explicitly vs. auto-detection
 
 When `client_ip` (or `NAMECHEAP_CLIENT_IP`) is left unset, the provider
