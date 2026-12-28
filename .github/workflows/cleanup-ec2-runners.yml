@@ -71,7 +71,7 @@ jobs:
           aws-region: ${{ secrets.AWS_REGION }}
 
       - name: Leak reaper
-        uses: namecheap/ec2-github-runner@ef481107b2622473cc380d3b8c949d0c219da996 # v4.0.3
+        uses: namecheap/ec2-github-runner@8c4f06c555c98a719ca6eb1e5842456583aaa1de # v4.1.1
         with:
           mode: cleanup
           github-token: ${{ steps.app-token.outputs.token }}
