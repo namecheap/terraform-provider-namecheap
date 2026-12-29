@@ -26,3 +26,11 @@ updates:
     commit-message:
       prefix: "ci"
       include: "scope"
+    # One PR for all action bumps. They mostly edit the same workflow files, so
+    # separate PRs conflict with each other and each needs its own CI run. If
+    # one bump breaks CI, add it to exclude-patterns so the rest can merge, then
+    # handle it separately.
+    groups:
+      actions:
+        patterns:
+          - "*"
