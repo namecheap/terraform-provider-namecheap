@@ -123,7 +123,8 @@ the caller's SHA.
   fork-safe `acceptance_mock` job) are likewise SHA-pinned with a trailing
   `# v<semver>` comment.
 - Dependabot covers `gomod` and `github-actions` with a weekly cadence
-  and a 5-PR cap per ecosystem (#150).
+  and a 5-PR cap per ecosystem (#150). Action bumps are grouped into one PR;
+  Go module bumps stay one PR each.
 
 ## Binary download integrity
 
